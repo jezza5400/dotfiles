@@ -38,6 +38,16 @@ alias dotfiles='/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'
 alias ffprobe='ffprobe -hide_banner'
 alias ffmpeg='ffmpeg -hide_banner'
 
+ts-on() {
+	warp-cli disconnect 2>/dev/null
+	sudo systemctl start tailscaled
+}
+
+ts-off() {
+	sudo systemctl stop tailscaled
+	warp-cli connect
+}
+
 export LANG=en_AU.UTF-8
 
 # Preferred editor for local and remote sessions
