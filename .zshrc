@@ -58,6 +58,8 @@ fi
 # --- PATH configuration ---
 export PNPM_HOME="$HOME/.local/share/pnpm"
 
+export PICO_EXTRAS_PATH="$HOME/.pico-sdk/pico-extras"
+
 path=(
 	"$PNPM_HOME"
 	"$PNPM_HOME/bin"
@@ -95,35 +97,28 @@ git_custom_status() {
 	local raw
 	raw=$(command git status --porcelain=v2 --branch 2>/dev/null) || return
 
-	local branch="" oid=""
+	local branch="" oid="" upstream=""
 	local ahead=0 behind=0
 	local conflicts=0 staged=0 unstaged=0 untracked=0
 	local line xy ab
 
 	while IFS= read -r line; do
 		case "$line" in
-			"# branch.head "*)
-				branch="${line#\# branch.head }"
-				;;
-			"# branch.oid "*)
-				oid="${line#\# branch.oid }"
-				;;
+			"# branch.head "*)      branch="${line#\# branch.head }" ;;
+			"# branch.oid "*)       oid="${line#\# branch.oid }" ;;
+			"# branch.upstream "*)  upstream="${line#\# branch.upstream }" ;;
 			"# branch.ab "*)
 				ab="${line#\# branch.ab }"
 				ahead="${${ab%% *}#+}"
 				behind="${${ab##* }#-}"
 				;;
-			"u "*)
-				(( conflicts++ ))
-				;;
+			"u "*)                  (( conflicts++ )) ;;
 			"1 "*|"2 "*)
 				xy="${line[3,4]}"
 				[[ "${xy[1]}" != "." ]] && (( staged++ ))
 				[[ "${xy[2]}" != "." ]] && (( unstaged++ ))
 				;;
-			"? "*)
-				(( untracked++ ))
-				;;
+			"? "*)                  (( untracked++ )) ;;
 		esac
 	done <<< "$raw"
 
@@ -133,8 +128,19 @@ git_custom_status() {
 
 	local indicators=""
 
-	(( behind > 0 ))    && indicators+=" %F{cyan}⇣${behind}"
-	(( ahead > 0 ))     && indicators+=" %F{cyan}⇡${ahead}"
+	if [[ -z "$upstream" && "$branch" != "(detached)" ]]; then
+		local unpushed
+		unpushed=$(command git rev-list --count HEAD --not --remotes 2>/dev/null)
+		if [[ -n "$unpushed" && "$unpushed" -gt 0 ]]; then
+			indicators+=" %F{magenta}⇡${unpushed}?"
+		else
+			indicators+=" %F{magenta}new"
+		fi
+	else
+		(( behind > 0 )) && indicators+=" %F{cyan}⇣${behind}"
+		(( ahead > 0 ))  && indicators+=" %F{cyan}⇡${ahead}"
+	fi
+
 	(( conflicts > 0 )) && indicators+=" %F{red}~${conflicts}"
 	(( staged > 0 ))    && indicators+=" %F{yellow}+${staged}"
 	(( unstaged > 0 ))  && indicators+=" %F{yellow}!${unstaged}"
