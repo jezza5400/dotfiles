@@ -11,9 +11,9 @@ plugins=(
 
 source "$ZSH/oh-my-zsh.sh"
 
-zstyle ':omz:update' mode reminder
+zstyle ':omz:update' mode auto
 zstyle ':omz:update' verbose default
-zstyle ':omz:update' frequency 1
+zstyle ':omz:update' frequency 16
 
 # --- User Configuration ---
 alias clear='clear -T xterm-256color'
@@ -21,6 +21,7 @@ alias gsu='git submodule update --init --recursive'
 alias dotfiles='/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'
 alias ffprobe='ffprobe -hide_banner'
 alias ffmpeg='ffmpeg -hide_banner'
+alias resolve-fix='pactl load-module module-null-sink media.class=Audio/Duplex sink_name=Resolve_Virtual node.description="Resolve_Virtual" audio.rate=48000 audio.channels=2'
 
 ts-on() {
 	warp-cli disconnect || return
@@ -58,6 +59,7 @@ fi
 # --- PATH configuration ---
 export PNPM_HOME="$HOME/.local/share/pnpm"
 
+export PICO_SDK_PATH="$HOME/.pico-sdk/sdk/2.3.1"
 export PICO_EXTRAS_PATH="$HOME/.pico-sdk/pico-extras"
 
 path=(
@@ -90,7 +92,7 @@ venv_prompt() {
 ssh_host_prompt() {
 	[[ -z "$SSH_CONNECTION$SSH_TTY" ]] && return
 
-	print -r -- "%B%(!.%F{red}.%F{green})@%m%f%b "
+	print -r -- "%B%(!.%F{red}.%F{green})%n@%m%f%b "
 }
 
 git_custom_status() {

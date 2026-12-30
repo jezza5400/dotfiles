@@ -40,24 +40,6 @@ hl.monitor({
 	scale = "auto",
 })
 
--- ### AUTOSTART ###
-
-hl.on("hyprland.start", function()
-	hl.exec_cmd("waybar")
-	hl.exec_cmd("hyprpaper")
-	hl.exec_cmd("hyprsunset")
-	hl.exec_cmd("swaync")
-	hl.exec_cmd("kded6")
-	hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme prefer-dark")
-	hl.exec_cmd("wl-paste --watch cliphist store")
-	hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
-	hl.exec_cmd("gnome-keyring-daemon --start --components=pkcs11,secrets,ssh")
-	hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
-	hl.exec_cmd("fcitx5 -d")
-	hl.exec_cmd("nm-applet --indicator")
-	hl.exec_cmd("sh -c '(systemctl --user is-active --quiet dbus.service || systemctl --user start dbus.service) && hyprlock'")
-end)
-
 -- ### ENVIRONMENT VARIABLES ###
 
 hl.env("XCURSOR_SIZE", "24")
@@ -75,6 +57,8 @@ hl.env("XDG_SESSION_DESKTOP", "Hyprland")
 
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_PLUGIN_PATH", os.getenv("HOME") .. "/.local/lib64/plugins")
+hl.env("GTK_THEME", "Dracula-dark")
 -- hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
 hl.env("GDK_BACKEND", "wayland,x11,*")
 
@@ -85,6 +69,23 @@ hl.env("SDL_IM_MODULE", "fcitx")
 
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+
+-- ### AUTOSTART ###
+
+hl.on("hyprland.start", function()
+	hl.exec_cmd("waybar")
+	hl.exec_cmd("hyprpaper")
+	hl.exec_cmd("hyprsunset")
+	hl.exec_cmd("kded6")
+	hl.exec_cmd("wl-paste --watch cliphist store")
+	hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+	hl.exec_cmd("gnome-keyring-daemon --start --components=ssh")
+	hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
+	hl.exec_cmd("fcitx5 -d")
+	hl.exec_cmd("nm-applet --indicator")
+	hl.exec_cmd("sh -c '(systemctl --user is-active --quiet dbus.service || systemctl --user start dbus.service) && hyprlock'")
+	hl.exec_cmd("sh " .. home_dir .. "/.config/hypr/start-tray-apps.sh")
+end)
 
 -- ### CONFIG ###
 
@@ -294,6 +295,7 @@ hl.bind("ALT + SPACE", hl.dsp.exec_cmd("rofi -show drun"))
 hl.bind(var_mainMod .. " + V", hl.dsp.exec_cmd("rofi -show clipboard"))
 hl.bind(var_mainMod .. " + K", hl.dsp.exec_cmd("~/.config/rofi/bin/powermenu.bash"))
 hl.bind(var_mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("~/.config/rofi/bin/hyprshot.sh"))
+hl.bind("XF86Tools", hl.dsp.exec_cmd("~/.config/rofi/bin/hyprshot.sh"))
 hl.bind(var_mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(var_mainMod .. " + SHIFT + escape",	hl.dsp.exec_cmd("hyprshutdown -t 'Exiting Hyprland...' || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(var_mainMod .. " + N", hl.dsp.exec_cmd("swaync-client -t"))
@@ -417,6 +419,7 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), {
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), {
 	locked = true,
 })
+
 
 -- ### WINDOWS AND WORKSPACES ###
 
